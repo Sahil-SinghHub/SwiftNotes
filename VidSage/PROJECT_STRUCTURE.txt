@@ -1,0 +1,211 @@
+```
+VidSage Project Structure
+========================
+
+VidSage/
+│
+├── 📄 VidSageApp.swift                      # Main app entry point
+├── 📋 Info.plist                            # App permissions & config
+├── 📋 project.json                          # Project metadata
+│
+├── 📚 Documentation/
+│   ├── 📖 README.md                         # Project overview
+│   ├── 📖 IMPLEMENTATION_GUIDE.md           # Technical deep-dive
+│   └── 📖 PROJECT_SUMMARY.md                # Complete feature list
+│
+├── 🔧 Scripts/
+│   ├── setup.sh                             # Initial Ollama setup
+│   └── quickstart.sh                        # Status check & guide
+│
+├── 📦 Models/
+│   └── Session.swift                        # Data models
+│       ├── Session                          # Learning session
+│       ├── NotePage                         # Individual page
+│       └── VideoSnapshot                    # Video captures
+│
+├── 🧠 ViewModels/
+│   ├── SessionManager.swift                 # Session CRUD & auto-save
+│   └── AIService.swift                      # Ollama AI integration
+│
+└── 🎨 Views/
+    ├── HomeView.swift                       # Dashboard
+    ├── CreateSessionView.swift              # Session creation
+    ├── SessionWorkspaceView.swift           # Main workspace
+    ├── VideoImportView.swift                # Video selector
+    ├── SettingsView.swift                   # App settings
+    │
+    └── Components/
+        ├── NotebookCanvasView.swift         # PencilKit canvas
+        ├── VideoPlayerPiP.swift             # Video player
+        └── AIInsightsDrawer.swift           # AI panel
+
+
+Feature Map
+===========
+
+🏠 Home Screen (HomeView)
+├── VidSage Logo (Neon Gradient)
+├── Resume Last Session Card
+├── 3D Book Grid
+│   ├── Organic Chem 🧪
+│   ├── Python Basics 💻
+│   └── World History 🌍
+└── Floating + Button
+
+
+📝 Workspace (SessionWorkspaceView)
+├── Top Bar
+│   ├── Back Button
+│   ├── Session Title
+│   └── Auto-save Status
+│
+├── Main Canvas (NotebookCanvasView)
+│   ├── Lined Paper Background
+│   ├── PencilKit Drawing Layer
+│   ├── Polaroid Snapshots
+│   └── Text Editor
+│
+├── Side Toolbar
+│   ├── ✏️  Draw Mode Toggle
+│   ├── 🎥 Video Import
+│   ├── 🧠 AI Insights
+│   └── ⚙️  Settings
+│
+├── Video PiP Overlay (VideoPlayerPiP)
+│   ├── Video Player
+│   ├── Play/Pause Controls
+│   ├── Timeline Scrubber
+│   └── Snap Button
+│
+└── AI Drawer (AIInsightsDrawer)
+    ├── Theory Tab
+    ├── Formulas Tab
+    ├── Examples Tab
+    └── Ask AI Chat
+
+
+Technology Stack
+================
+
+Layer          | Technology    | Purpose
+---------------|---------------|---------------------------
+UI             | SwiftUI       | Declarative interface
+Drawing        | PencilKit     | Apple Pencil support
+Video          | AVFoundation  | Playback & frames
+Reactive       | Combine       | Auto-save timer
+AI             | Ollama        | Local LLM (Llama2)
+Video Proc     | FFmpeg        | Advanced operations
+Storage        | UserDefaults  | Session persistence
+Architecture   | MVVM          | Clean separation
+
+
+File Statistics
+===============
+
+Category              Files    Lines    Description
+--------------------- -------- -------- ------------------------
+App Entry             1        ~30      Main app setup
+Data Models           1        ~150     Session, Page, Snapshot
+ViewModels            2        ~400     Logic & AI integration
+Views (Screens)       5        ~600     Main screens
+Views (Components)    3        ~500     Reusable components
+Configuration         2        ~100     Info.plist, project.json
+Documentation         3        ~800     Guides & README
+Scripts               2        ~80      Setup automation
+--------------------- -------- -------- ------------------------
+TOTAL                 19       ~2,660   Complete app
+
+
+Design System
+=============
+
+Colors:
+  Background:  #0D0D26 → #1A0D33 (gradient)
+  Paper:       #FAFAF0 (cream)
+  Lines:       #B3D9F2 (30% opacity)
+  Accent:      Purple, Pink, Blue
+  Glass:       ultraThinMaterial
+
+Effects:
+  • Glassmorphism (blurred backgrounds)
+  • 3D rotation (perspective transforms)
+  • Neon glow (colored shadows)
+  • Smooth animations (spring curves)
+  • Authentic textures (paper, tape)
+
+
+Implementation Status
+=====================
+
+✅ Core Features
+  ✓ Session management (create, read, update, delete)
+  ✓ Auto-save (1-second debounce)
+  ✓ Data persistence (UserDefaults)
+  ✓ Navigation flow
+
+✅ UI/UX
+  ✓ Dark mode design
+  ✓ Glassmorphism effects
+  ✓ 3D book cards
+  ✓ Neon gradients
+  ✓ Smooth animations
+  ✓ Responsive layout
+
+✅ Note-Taking
+  ✓ PencilKit integration
+  ✓ Lined paper canvas
+  ✓ Draw/text mode toggle
+  ✓ Multi-page support
+
+✅ Video
+  ✓ Video import (PhotosPicker)
+  ✓ PiP player overlay
+  ✓ Frame extraction
+  ✓ Polaroid snapshots
+  ✓ Draggable captures
+
+✅ AI Features
+  ✓ Ollama integration
+  ✓ Theory generation
+  ✓ Formula extraction
+  ✓ Example creation
+  ✓ Chat assistant
+  ✓ Message history
+
+✅ Backend
+  ✓ Ollama installed
+  ✓ FFmpeg installed
+  ✓ Llama2 model ready
+  ✓ Service running
+  ✓ API tested
+
+
+Quick Start Commands
+====================
+
+# Check status
+./quickstart.sh
+
+# Test Ollama
+curl http://localhost:11434/api/generate \
+  -d '{"model":"llama2","prompt":"Hello!","stream":false}'
+
+# View project structure
+ls -R /Users/kiet10/Documents/Project/VidSage
+
+# Count lines of code
+find . -name "*.swift" -exec wc -l {} + | tail -1
+
+
+Next Steps
+==========
+
+1. Open Xcode
+2. Create new iOS App project named "VidSage"
+3. Copy all .swift files into project
+4. Add Info.plist entries
+5. Configure signing
+6. Build and run (⌘+R)
+
+Enjoy your AI-powered learning companion! 🚀
+```

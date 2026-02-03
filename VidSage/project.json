@@ -1,0 +1,18 @@
+{
+  "name": "VidSage",
+  "displayName": "VidSage",
+  "identifier": "com.vidsage.app",
+  "version": "1.0.0",
+  "platforms": {
+    "iOS": "17.0",
+    "macOS": "14.0"
+  },
+  "dependencies": [],
+  "capabilities": [
+    "PencilKit",
+    "AVFoundation",
+    "Photos",
+    "UserDefaults"
+  ],
+  "description": "AI-Powered Learning Companion with video integration and smart note-taking"
+}
