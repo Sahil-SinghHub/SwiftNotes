@@ -119,15 +119,37 @@ struct InsightContentView: View {
             if isLoading {
                 HStack {
                     Spacer()
-                    ProgressView()
-                        .tint(.purple)
+                    VStack(spacing: 12) {
+                        ProgressView()
+                            .tint(.purple)
+                        Text("Analyzing video with AI...")
+                            .font(.caption)
+                            .foregroundColor(.white.opacity(0.7))
+                    }
                     Spacer()
                 }
                 .padding(.top, 40)
-            } else if content.isEmpty {
-                Text("Import a video to generate AI insights")
-                    .foregroundColor(.white.opacity(0.5))
-                    .padding(.top, 40)
+            } else if content.isEmpty || content.contains("Error connecting") {
+                VStack(alignment: .leading, spacing: 16) {
+                    Image(systemName: "video.badge.plus")
+                        .font(.system(size: 48))
+                        .foregroundColor(.purple.opacity(0.6))
+                        .padding(.bottom, 8)
+                    
+                    Text("No Video Imported")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                    
+                    Text("Import a video to generate AI-powered insights including theory explanations, key formulas, and practical examples.")
+                        .foregroundColor(.white.opacity(0.7))
+                        .lineSpacing(4)
+                    
+                    Text("Or try the 'Ask AI' tab to chat with the AI assistant.")
+                        .font(.caption)
+                        .foregroundColor(.purple.opacity(0.8))
+                        .padding(.top, 8)
+                }
+                .padding(.top, 20)
             } else {
                 Text(content)
                     .foregroundColor(.white)

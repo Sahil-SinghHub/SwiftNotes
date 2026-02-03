@@ -15,13 +15,43 @@ struct SettingsView: View {
         NavigationView {
             List {
                 Section("AI Settings") {
+                    #if os(macOS)
                     Button("Start Ollama Service") {
                         aiService.startOllamaService()
                     }
-                    
-                    Text("Make sure Ollama is running with: brew services start ollama")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    #else
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Ollama Status")
+                            .font(.headline)
+                        Text("Ollama runs on your Mac and is accessible via localhost from the iOS Simulator.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Text("To start Ollama, run in Terminal on your Mac:")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Text("brew services start ollama")
+                            .font(.caption)
+                            .fontDesign(.monospaced)
+                            .padding(8)
+                            .background(Color.gray.opacity(0.2))
+                            .cornerRadius(4)
+                    }
+                    #endif
+                }
+                
+                Section("Models") {
+                    HStack {
+                        Text("Text Model")
+                        Spacer()
+                        Text("Llama2")
+                            .foregroundColor(.secondary)
+                    }
+                    HStack {
+                        Text("Vision Model")
+                        Spacer()
+                        Text("LLaVA")
+                            .foregroundColor(.secondary)
+                    }
                 }
                 
                 Section("About") {
@@ -36,7 +66,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+               ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
             }

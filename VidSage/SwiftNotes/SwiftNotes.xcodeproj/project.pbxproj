@@ -10,9 +10,22 @@
 		17AEEA872F324A0A0001893A /* SwiftNotes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftNotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		17AEEABD2F326CAA0001893A /* Exceptions for "SwiftNotes" folder in "SwiftNotes" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 17AEEA862F324A0A0001893A /* SwiftNotes */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		17AEEA892F324A0A0001893A /* SwiftNotes */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				17AEEABD2F326CAA0001893A /* Exceptions for "SwiftNotes" folder in "SwiftNotes" target */,
+			);
 			path = SwiftNotes;
 			sourceTree = "<group>";
 		};
@@ -253,7 +266,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "";
+				INFOPLIST_FILE = SwiftNotes/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "VidSage can use your camera to record videos for learning sessions.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "VidSage needs permission to save video snapshots to your photo library.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "VidSage needs access to your photo library to import videos for note-taking and analysis.";
@@ -288,7 +301,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "";
+				INFOPLIST_FILE = SwiftNotes/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "VidSage can use your camera to record videos for learning sessions.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "VidSage needs permission to save video snapshots to your photo library.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "VidSage needs access to your photo library to import videos for note-taking and analysis.";

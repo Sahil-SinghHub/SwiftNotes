@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import UIKit
 
 enum AIInsightTab: String, CaseIterable {
     case theory = "Theory"
@@ -41,33 +42,99 @@ class AIService: ObservableObject {
     
     private let ollamaBaseURL = "http://localhost:11434"
     private var cancellables = Set<AnyCancellable>()
+    private let videoProcessor = VideoProcessor()
     
-    // Process video and extract insights using Ollama
+    // Process video and extract insights using Ollama with vision + transcription
     func processVideo(url: URL) {
         isProcessing = true
         
-        // Simulate video processing with FFmpeg (actual implementation would extract frames)
-        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 2) { [weak self] in
-            self?.extractInsightsFromVideo(url: url)
+        Task {
+            do {
+                // Step 1: Extract frames from video
+                print("Extracting frames from video...")
+                let frames = try await videoProcessor.extractFrames(from: url, count: 3)
+                
+                // Step 2: Extract and transcribe audio
+                print("Extracting audio...")
+                let audioURL = try await videoProcessor.extractAudio(from: url)
+                
+                print("Transcribing audio...")
+                let transcription = try await videoProcessor.transcribeAudio(audioURL: audioURL)
+                
+                // Step 3: Analyze frames with vision model
+                print("Analyzing frames with LLaVA...")
+                let visualAnalysis = await analyzeFramesWithVision(frames: frames)
+                
+                // Step 4: Combine transcription and visual analysis
+                let combinedContext = """
+                Video Transcription:
+                \(transcription)
+                
+                Visual Analysis:
+                \(visualAnalysis)
+                """
+                
+                print("Generated context from video analysis")
+                
+                // Step 5: Generate educational insights
+                await generateInsightsFromContext(context: combinedContext)
+                
+                // Cleanup
+                try? FileManager.default.removeItem(at: audioURL)
+                
+            } catch {
+                print("Error processing video: \(error)")
+                await MainActor.run {
+                    self.theoryContent = "Error analyzing video. Please try again."
+                    self.isProcessing = false
+                }
+            }
         }
     }
     
-    private func extractInsightsFromVideo(url: URL) {
-        // In a real implementation, this would:
-        // 1. Use FFmpeg to extract frames
-        // 2. Use Ollama with vision models to analyze frames
-        // 3. Generate theory, formulas, and examples
+    private func analyzeFramesWithVision(frames: [UIImage]) async -> String {
+        var analyses: [String] = []
         
-        // For now, we'll use Ollama to generate sample insights
-        generateTheory(topic: "based on video content")
-        generateFormulas(topic: "based on video content")
-        generateExamples(topic: "based on video content")
+        for (index, frame) in frames.enumerated() {
+            guard let base64Image = videoProcessor.imageToBase64(frame) else {
+                continue
+            }
+            
+            let analysis = await queryOllamaVision(
+                prompt: "Describe what you see in this educational video frame. Focus on any text, diagrams, concepts, or key information visible.",
+                imageBase64: base64Image
+            )
+            
+            analyses.append("Frame \(index + 1): \(analysis)")
+        }
+        
+        return analyses.joined(separator: "\n\n")
+    }
+    
+    private func generateInsightsFromContext(context: String) async {
+        // Generate theory based on actual video content
+        await generateTheoryFromContext(context: context)
+        await generateFormulasFromContext(context: context)
+        await generateExamplesFromContext(context: context)
+        
+        await MainActor.run {
+            self.isProcessing = false
+        }
     }
     
     func generateTheory(topic: String) {
         let prompt = """
-        Provide a concise theoretical explanation about \(topic). 
-        Keep it educational and well-structured with key concepts.
+        You are an educational AI assistant helping a student learn about: \(topic)
+        
+        Provide a clear, concise explanation of the key theoretical concepts.
+        Focus on:
+        - Core definitions and principles
+        - Why this topic is important
+        - How different concepts relate to each other
+        
+        Keep it educational, well-structured, and suitable for note-taking.
+        Format with clear sections and bullet points where appropriate.
+        Limit to 3-4 paragraphs maximum.
         """
         
         queryOllama(prompt: prompt) { [weak self] response in
@@ -80,8 +147,16 @@ class AIService: ObservableObject {
     
     func generateFormulas(topic: String) {
         let prompt = """
-        List and explain the key formulas related to \(topic).
-        Format each formula clearly with its variables explained.
+        For the educational topic: \(topic)
+        
+        List the most important formulas, equations, or key facts that a student should memorize.
+        For each formula/fact:
+        - Write the formula clearly
+        - Explain what each variable or component means
+        - Provide context on when to use it
+        
+        If there are no mathematical formulas, list key definitions or important facts instead.
+        Keep it concise and study-friendly. Maximum 5 items.
         """
         
         queryOllama(prompt: prompt) { [weak self] response in
@@ -93,8 +168,16 @@ class AIService: ObservableObject {
     
     func generateExamples(topic: String) {
         let prompt = """
-        Provide 2-3 practical examples related to \(topic).
-        Make them clear and educational.
+        For the educational topic: \(topic)
+        
+        Provide 2-3 practical, real-world examples that illustrate the key concepts.
+        For each example:
+        - Describe the scenario clearly
+        - Show how the concept applies
+        - Explain the outcome or result
+        
+        Make examples relatable and memorable for a student studying this topic.
+        Keep each example to 2-3 sentences.
         """
         
         queryOllama(prompt: prompt) { [weak self] response in
@@ -180,5 +263,117 @@ class AIService: ObservableObject {
         print("Note: Ollama should be running on your Mac. iOS Simulator connects to localhost.")
         print("To start Ollama, run in Terminal: brew services start ollama")
         #endif
+    }
+    
+    // MARK: - Vision Model Functions
+    
+    private func queryOllamaVision(prompt: String, imageBase64: String) async -> String {
+        guard let url = URL(string: "\(ollamaBaseURL)/api/generate") else {
+            return "Error: Invalid URL"
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 60
+        
+        let body: [String: Any] = [
+            "model": "llava",
+            "prompt": prompt,
+            "images": [imageBase64],
+            "stream": false
+        ]
+        
+        guard let httpBody = try? JSONSerialization.data(withJSONObject: body) else {
+            return "Error: Could not encode request"
+        }
+        
+        request.httpBody = httpBody
+        
+        do {
+            let (data, _) = try await URLSession.shared.data(for: request)
+            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let response = json["response"] as? String {
+                return response
+            }
+        } catch {
+            print("Vision query error: \(error)")
+        }
+        
+        return "Could not analyze frame"
+    }
+    
+    // MARK: - Context-Based Generation
+    
+    private func generateTheoryFromContext(context: String) async {
+        let prompt = """
+        Based on the following video content analysis:
+        
+        \(context)
+        
+        Provide a clear, educational explanation of the key theoretical concepts covered in this video.
+        Focus on:
+        - Core definitions and principles mentioned
+        - Why these topics are important
+        - How different concepts relate to each other
+        
+        Format with clear sections. Limit to 3-4 paragraphs.
+        """
+        
+        let response = await queryOllamaAsync(prompt: prompt)
+        await MainActor.run {
+            self.theoryContent = response
+        }
+    }
+    
+    private func generateFormulasFromContext(context: String) async {
+        let prompt = """
+        Based on the following video content analysis:
+        
+        \(context)
+        
+        Extract and list the most important formulas, equations, or key facts mentioned in the video.
+        For each item:
+        - Write it clearly
+        - Explain what it means
+        - Provide context on its importance
+        
+        If no formulas are present, list key definitions or important facts.
+        Maximum 5 items.
+        """
+        
+        let response = await queryOllamaAsync(prompt: prompt)
+        await MainActor.run {
+            self.formulaContent = response
+        }
+    }
+    
+    private func generateExamplesFromContext(context: String) async {
+        let prompt = """
+        Based on the following video content analysis:
+        
+        \(context)
+        
+        Provide 2-3 practical examples that relate to the concepts in this video.
+        For each example:
+        - Describe a relatable scenario
+        - Show how the concept applies
+        - Explain the outcome
+        
+        Keep each example to 2-3 sentences.
+        """
+        
+        let response = await queryOllamaAsync(prompt:prompt)
+        await MainActor.run {
+            self.exampleContent = response
+        }
+    }
+    
+    private func queryOllamaAsync(prompt: String) async -> String {
+        return await withCheckedContinuation { continuation in
+            queryOllama(prompt: prompt) { response in
+                continuation.resume(returning: response)
+            }
+        }
     }
 }
